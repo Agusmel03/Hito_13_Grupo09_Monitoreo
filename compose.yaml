@@ -72,6 +72,21 @@ services:
     restart: "no"
     labels: {edu.fixture.hito: "13"}
     logging: {driver: json-file, options: {max-size: "5m", max-file: "2"}}
+  loki:
+    # Logs de la API integrada (Hito 10), enviados por HTTP al puerto publicado en loopback.
+    image: grafana/loki:3.4.2
+    command: ["-config.file=/etc/loki/loki.yml"]
+    ports: ["127.0.0.1:13100:3100"]
+    volumes:
+      - ./monitoring/loki:/etc/loki:ro
+      - loki_hito13:/loki
+    networks: [laboratorio, acceso]
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 128
+    restart: "no"
+    labels: {edu.fixture.hito: "13"}
+    logging: {driver: json-file, options: {max-size: "5m", max-file: "2"}}
   grafana:
     image: grafana/grafana:11.6.0
     environment:
@@ -110,6 +125,8 @@ volumes:
   prometheus_hito13:
     labels: {edu.fixture.hito: "13"}
   grafana_hito13:
+    labels: {edu.fixture.hito: "13"}
+  loki_hito13:
     labels: {edu.fixture.hito: "13"}
 secrets:
   grafana_admin_password:

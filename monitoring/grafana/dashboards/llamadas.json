@@ -1,0 +1,373 @@
+{
+  "uid": "fixture2030-llamadas",
+  "title": "Llamadas a la API",
+  "schemaVersion": 40,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "tags": [
+    "hito13",
+    "logs"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "endpoint",
+        "label": "Endpoint",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "description": "Parte de la ruta, por ejemplo equipos o comentarios"
+      },
+      {
+        "name": "request_id",
+        "label": "Request ID",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "Monitoreo",
+      "type": "link",
+      "url": "/d/fixture2030-hito13"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Llamadas a la API",
+      "type": "table",
+      "description": "Una fila por pedido HTTP a la API integrada (Hito 10), desde sus logs JSON en Loki. Excluye /metrics y /health/live. Clic en un Request ID para ver solo ese pedido.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-hito13"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 14
+      },
+      "targets": [
+        {
+          "expr": "{app=\"fixture2030-api\"} | json | method!=\"\" | route!~\"/metrics|/health/live\" | route=~\".*${endpoint}.*\" | request_id=~\".*${request_id}.*\"",
+          "refId": "A",
+          "queryType": "range",
+          "maxLines": 500,
+          "datasource": {
+            "type": "loki",
+            "uid": "loki-hito13"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "Line",
+            "format": "json",
+            "replace": false,
+            "keepTime": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "labels": true,
+              "Line": true,
+              "tsNs": true,
+              "id": true,
+              "error_type": true,
+              "app": true,
+              "hito": true,
+              "detected_level": true,
+              "service_name": true
+            },
+            "indexByName": {
+              "Time": 0,
+              "method": 1,
+              "route": 2,
+              "status": 3,
+              "duration_ms": 4,
+              "request_id": 5
+            },
+            "renameByName": {
+              "Time": "Hora",
+              "method": "Método",
+              "route": "Endpoint",
+              "status": "HTTP",
+              "duration_ms": "Duración (ms)",
+              "request_id": "Request ID"
+            }
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Hora",
+                "Método",
+                "Endpoint",
+                "HTTP",
+                "Duración (ms)",
+                "Request ID"
+              ]
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Hora",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Request ID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Ver este pedido",
+                    "url": "/d/fixture2030-llamadas/llamadas-a-la-api?var-request_id=${__value.raw}&var-endpoint=&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duración (ms)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hora"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time: HH:mm:ss.SSS"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Llamadas a las bases de datos",
+      "type": "table",
+      "description": "Cada consulta que la API hizo a una base, con el mismo Request ID del pedido. Excluye los ping de disponibilidad.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-hito13"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "expr": "{app=\"fixture2030-api\"} | json | dependency!=\"\" | operation!=\"ping\" | request_id=~\".*${request_id}.*\"",
+          "refId": "A",
+          "queryType": "range",
+          "maxLines": 500,
+          "datasource": {
+            "type": "loki",
+            "uid": "loki-hito13"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "Line",
+            "format": "json",
+            "replace": false,
+            "keepTime": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "labels": true,
+              "Line": true,
+              "tsNs": true,
+              "id": true,
+              "error_type": true,
+              "app": true,
+              "hito": true,
+              "detected_level": true,
+              "service_name": true
+            },
+            "indexByName": {
+              "Time": 0,
+              "dependency": 1,
+              "operation": 2,
+              "result": 3,
+              "duration_ms": 4,
+              "request_id": 5
+            },
+            "renameByName": {
+              "Time": "Hora",
+              "dependency": "Base",
+              "operation": "Operación",
+              "result": "Resultado",
+              "duration_ms": "Duración (ms)",
+              "request_id": "Request ID"
+            }
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Hora",
+                "Base",
+                "Operación",
+                "Resultado",
+                "Duración (ms)",
+                "Request ID"
+              ]
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Hora",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Request ID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Ver este pedido",
+                    "url": "/d/fixture2030-llamadas/llamadas-a-la-api?var-request_id=${__value.raw}&var-endpoint=&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duración (ms)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hora"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time: HH:mm:ss.SSS"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    }
+  ]
+}

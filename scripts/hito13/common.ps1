@@ -25,7 +25,7 @@ function Assert-Hito13 {
     foreach ($prop in $cfg.services.PSObject.Properties) {
         if ($prop.Value.container_name) { throw 'No se permiten nombres globales de contenedor.' }
         foreach ($port in $prop.Value.ports) {
-            if ($port.host_ip -ne '127.0.0.1' -or $port.published -notin @('8013','18183','19013','13013')) { throw 'Puerto fuera del laboratorio.' }
+            if ($port.host_ip -ne '127.0.0.1' -or $port.published -notin @('8013','18183','19013','13013','13100')) { throw 'Puerto fuera del laboratorio.' }
         }
         foreach ($mount in $prop.Value.volumes) {
             if ($mount.type -eq 'bind') {

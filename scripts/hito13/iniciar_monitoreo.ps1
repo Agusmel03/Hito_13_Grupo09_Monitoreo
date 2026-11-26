@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath $secretPath)) {
     [IO.File]::WriteAllText($secretPath, $secret)
 }
 Invoke-Hito13Compose -Arguments @('config','--quiet')
-Invoke-Hito13Compose -Arguments @('up','-d','--build','influxdb','api','prometheus','blackbox','grafana')
+Invoke-Hito13Compose -Arguments @('up','-d','--build','influxdb','api','prometheus','blackbox','loki','grafana')
 Wait-Hito13Http 'http://127.0.0.1:8013/metrics'
 Wait-Hito13Http 'http://127.0.0.1:18183/health'
 Wait-Hito13Http 'http://127.0.0.1:19013/-/ready'

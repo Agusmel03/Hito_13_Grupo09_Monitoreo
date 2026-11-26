@@ -79,7 +79,7 @@ record['influx_readonly_query']=get('http://127.0.0.1:18183/api/v3/query_sql?'+u
 record['dashboard_queries']=[]
 dashboard=json.loads((ROOT/'monitoring/grafana/dashboards/hito13.json').read_text(encoding='utf-8'))
 for panel in dashboard['panels']:
-    for target in panel['targets']:
+    for target in panel.get('targets', []):  # las filas (row) no tienen consultas
         result=get('http://127.0.0.1:19013/api/v1/query?'+urlencode({'query':target['expr']}))
         record['dashboard_queries'].append({'panel':panel['id'],'expression':target['expr'],'http_status':result['status'],'result':result['body']})
 paths=[ROOT/'compose.yaml',ROOT/'compose.compacto.yaml',ROOT/'Dockerfile',ROOT/'requirements-lock.txt']
