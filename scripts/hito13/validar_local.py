@@ -67,7 +67,8 @@ record['grafana_dashboard']=get('http://127.0.0.1:13013/api/dashboards/uid/fixtu
 record['grafana_datasource']=get('http://127.0.0.1:13013/api/datasources/uid/prometheus-hito13')
 for attempt in range(30):
     record['targets']=get('http://127.0.0.1:19013/api/v1/targets')['body']['data']['activeTargets']
-    if len(record['targets'])==6 and all(t['health']=='up' for t in record['targets']):
+    core=[t for t in record['targets'] if t['labels'].get('job')!='api_hito10']  # api_hito10 es opcional
+    if len(core)==6 and all(t['health']=='up' for t in core):
         break
     time.sleep(2)
 # Targets are static local addresses. Do not collect container env or raw logs.

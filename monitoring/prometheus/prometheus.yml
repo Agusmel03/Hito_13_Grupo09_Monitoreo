@@ -17,6 +17,11 @@ scrape_configs:
   - job_name: blackbox
     static_configs:
       - targets: [blackbox:9115]
+  # Opcional: API integrada del Hito 10 publicada en el host (latencia de alta de comentarios).
+  # Si ese laboratorio no esta levantado, este target figura down y no afecta al resto.
+  - job_name: api_hito10
+    static_configs:
+      - targets: [host.docker.internal:8000]
   - job_name: probes
     metrics_path: /probe
     params: {module: [http_2xx]}

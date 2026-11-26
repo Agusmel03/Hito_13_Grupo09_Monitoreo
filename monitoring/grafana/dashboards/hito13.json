@@ -2,7 +2,7 @@
   "uid": "fixture2030-hito13",
   "title": "Fixture 2030 ? Hito 13",
   "schemaVersion": 40,
-  "version": 1,
+  "version": 2,
   "refresh": "10s",
   "time": {
     "from": "now-15m",
@@ -364,6 +364,51 @@
           "placement": "bottom"
         }
       }
+    },
+    {
+      "id": 10,
+      "title": "Latencia al publicar un comentario, ventana 5 min",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-hito13"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(fixture2030_http_request_duration_seconds_sum{job=\"api_hito10\",method=\"POST\",route=\"/api/v1/partidos/{partido_id}/comentarios\"}[5m])) / sum(rate(fixture2030_http_request_duration_seconds_count{job=\"api_hito10\",method=\"POST\",route=\"/api/v1/partidos/{partido_id}/comentarios\"}[5m]))",
+          "refId": "A",
+          "legendFormat": "API: media del POST completo"
+        },
+        {
+          "expr": "sum(rate(fixture2030_comentario_escritura_segundos_sum{job=\"api_hito10\",result=\"ok\"}[5m])) / sum(rate(fixture2030_comentario_escritura_segundos_count{job=\"api_hito10\",result=\"ok\"}[5m]))",
+          "refId": "B",
+          "legendFormat": "Cassandra: media del LOGGED BATCH"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(fixture2030_http_request_duration_seconds_bucket{job=\"api_hito10\",method=\"POST\",route=\"/api/v1/partidos/{partido_id}/comentarios\"}[5m])))",
+          "refId": "C",
+          "legendFormat": "API: p95 del POST"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "description": "Requiere la API del Hito 10 levantada (target opcional api_hito10). El POST incluye validacion y la escritura; Cassandra mide solo el LOGGED BATCH en las dos tablas. Sin publicaciones en los ultimos 5 minutos el panel queda vacio. El p95 con pocas muestras es aproximado (interpolacion por buckets)."
     }
   ]
 }

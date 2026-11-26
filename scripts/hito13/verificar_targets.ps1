@@ -1,8 +1,10 @@
 param([switch]$PermitirFalla)
 . (Join-Path $PSScriptRoot 'common.ps1')
-$targets = (Invoke-RestMethod 'http://127.0.0.1:19013/api/v1/targets' -TimeoutSec 8).data.activeTargets
+$allTargets = (Invoke-RestMethod 'http://127.0.0.1:19013/api/v1/targets' -TimeoutSec 8).data.activeTargets
+# api_hito10 es opcional (API del Hito 10 en el host): se informa pero no cuenta para la verificacion.
+$targets = @($allTargets | Where-Object { $_.labels.job -ne 'api_hito10' })
 $probes = @(Get-Hito13Query 'probe_success{job="probes"}')
-$rows = @($targets | ForEach-Object { [pscustomobject]@{job=$_.labels.job; instance=$_.labels.instance; health=$_.health; lastScrape=$_.lastScrape; lastError=$_.lastError} })
+$rows = @($allTargets | ForEach-Object { [pscustomobject]@{job=$_.labels.job; instance=$_.labels.instance; health=$_.health; lastScrape=$_.lastScrape; lastError=$_.lastError} })
 $rows | Format-Table -AutoSize
 $probes | ForEach-Object { Write-Host "$($_.metric.component): probe_success=$($_.value[1])" }
 $dir = Join-Path $script:Hito13Root 'docs\hito13\evidencia'
