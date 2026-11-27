@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Fixture 2030</title>
+<style>
+:root{--dk:#0B3D2E;--gr:#1B7F54;--gold:#F2B705;--red:#B83A4B;--pale:#EDF4F0;--line:#C9DED2;--mut:#52645A;--t:#14221B;--w:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--t);background:#F7FAF8;font-size:18px}
+header{background:var(--dk);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;font-weight:700}
+header .sub{color:var(--line);font-size:15px}
+.estado-lab{margin-left:auto;display:flex;gap:14px;font-size:14px}
+.punto{display:inline-block;width:11px;height:11px;border-radius:50%;background:#888;margin-right:6px;vertical-align:middle}
+.punto.ok{background:#3DDC84}.punto.mal{background:#FF5A6E}
+nav{display:flex;gap:6px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer;white-space:nowrap;color:var(--t)}
+nav button.activo{background:var(--gr);color:#fff;border-color:var(--gr)}
+nav button.hecho:not(.activo){background:var(--pale)}
+main{max-width:1280px;margin:0 auto;padding:22px 28px 60px}
+.paso{display:none}.paso.activo{display:block}
+.cabeza{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.cabeza h2{margin:0;font-size:34px;color:var(--dk)}
+.motor{background:var(--gold);color:var(--dk);font-weight:700;border-radius:6px;padding:3px 10px;font-size:16px}
+.decir{margin:12px 0 18px;padding:12px 16px;background:var(--pale);border-left:6px solid var(--gr);border-radius:4px;font-size:20px}
+.decir b{color:var(--gr)}
+.controles{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input,select{font-size:17px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;min-width:90px}
+button.ir{background:var(--gr);color:#fff;border:0;border-radius:8px;padding:10px 22px;font-size:18px;font-weight:700;cursor:pointer}
+button.ir:hover{background:var(--dk)}
+button.sec{background:#fff;color:var(--dk);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer}
+button.peligro{background:var(--red)}
+.resultado{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;min-height:120px}
+.vacio{color:var(--mut)}
+.error{color:var(--red);font-weight:700}
+.pie{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:10px;align-items:center}
+.pie code{background:var(--pale);padding:2px 6px;border-radius:4px;color:var(--t)}
+.badge-st{font-weight:700;padding:2px 8px;border-radius:4px;color:#fff;background:var(--gr)}
+.badge-st.mal{background:var(--red)}
+pre.json{max-height:340px;overflow:auto;background:#10261D;color:#D8F0E2;padding:12px;border-radius:8px;font-size:13px;display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{border-radius:10px;padding:16px;background:var(--pale);border:2px solid var(--line)}
+.tile.ok{border-color:var(--gr)}.tile.mal{border-color:var(--red);background:#FBEBED}
+.tile .n{font-size:20px;font-weight:700}.tile .v{font-size:28px;font-weight:700;margin-top:6px}
+.tile.ok .v{color:var(--gr)}.tile.mal .v{color:var(--red)}
+.tile .ms{color:var(--mut);font-size:14px}
+table.kv,table.lista{border-collapse:collapse;width:100%;font-size:18px}
+table.kv td,table.lista td,table.lista th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.kv td:first-child{font-weight:700;color:var(--gr);width:220px}
+table.lista th{background:var(--dk);color:#fff;font-size:15px}
+.grande{font-size:64px;font-weight:700;color:var(--dk);font-variant-numeric:tabular-nums}
+.fila{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1 1 380px;min-width:0}
+.nota{font-size:14px;color:var(--mut);margin-top:8px}
+.ley{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+.ley span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:middle;background:var(--c)}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.log{background:#10261D;color:#D8F0E2;font-size:13px;padding:10px;border-radius:8px;max-height:200px;overflow:auto;white-space:pre-wrap}
+.linea-tiempo{display:flex;gap:3px;height:30px;margin:8px 0}
+.linea-tiempo div{flex:1;border-radius:2px;background:#ddd}
+.linea-tiempo .s1{background:var(--gr)}.linea-tiempo .s0{background:var(--red)}
+a{color:var(--gr)}
+.atajos{font-size:13px;color:var(--mut);margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Fixture Mundial 2030: demo en vivo</h1><div class="sub">Grupo 9 · Recorrido del partido P001 por los seis motores</div></div>
+  <div class="estado-lab">
+    <span><span class="punto" id="pt-api"></span>API Hito 10 (8000)</span>
+    <span><span class="punto" id="pt-prom"></span>Prometheus Hito 13 (19013)</span>
+  </div>
+</header>
+<div id="aviso-archivo" style="display:none;background:#B83A4B;color:#fff;padding:14px 28px;font-size:18px">
+  Abriste el archivo directamente y así las consultas no funcionan. Levantá <b>servidor_demo.py</b> y entrá a
+  <a href="http://127.0.0.1:8090" style="color:#fff;font-weight:700">http://127.0.0.1:8090</a>
+</div>
+<script>if(!/^https?:$/.test(location.protocol))document.getElementById("aviso-archivo").style.display="block";</script>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COL={Partido:"#0B3D2E",Equipo:"#1B7F54",Sede:"#F2B705",Evento:"#B83A4B",Jugador:"#52645A"};
+
+async function pedir(ruta){
+  const t0=performance.now();
+  let r,cuerpo;
+  try{ r=await fetch(ruta,{cache:"no-store"}); }
+  catch(e){ return {status:0,ms:0,body:{error:{message:"No responde el servidor de la demo. ¿Está corriendo servidor_demo.py?"}}}; }
+  const txt=await r.text();
+  try{cuerpo=JSON.parse(txt)}catch{cuerpo={error:{message:txt.slice(0,300)}}}
+  return {status:r.status,ms:+(r.headers.get("X-Demo-Ms")||(performance.now()-t0)),rid:r.headers.get("X-Request-ID")||"",ruta,body:cuerpo};
+}
+function pie(id,res){
+  const ok=res.status>=200&&res.status<300;
+  $("#pie-"+id).innerHTML=`<span class="badge-st ${ok?"":"mal"}">HTTP ${res.status||"sin conexión"}</span>
+    <span>${res.ms?res.ms.toFixed(0)+" ms":""}</span><code>${esc(res.ruta||"")}</code>
+    ${res.rid?`<span>Request ID ${esc(res.rid.slice(0,8))}…</span>`:""}
+    <button class="sec" onclick="this.parentNode.nextElementSibling.style.display=this.parentNode.nextElementSibling.style.display==='block'?'none':'block'">Ver JSON</button>`;
+  $("#json-"+id).textContent=JSON.stringify(res.body,null,2);
+  return ok;
+}
+function errorHtml(res){
+  const e=(res.body&&res.body.error)||{};
+  return `<div class="error">${esc(e.message||"Error")}</div>${e.code?`<div class="nota">code: ${esc(e.code)}${e.dependency?` · dependencia: ${esc(e.dependency)}`:""}${e.fields&&e.fields.length?` · campos: ${esc(e.fields.join(", "))}`:""}</div>`:""}`;
+}
+const v=id=>document.getElementById(id).value.trim();
+
+/* ---------- PASOS ---------- */
+const PASOS=[
+{id:"salud",nav:"1 Salud",titulo:"Salud del sistema",motor:"FastAPI · seis motores",
+ decir:"Una sola API habla con las seis bases. Esta consulta hace un <b>ping real</b> a cada motor y mide cuánto tarda.",
+ controles:``,
+ async correr(){
+   const res=await pedir("/api/v1/salud"); pie(this.id,res);
+   const d=res.body.data; if(!d) return errorHtml(res);
+   const N={mongodb:"MongoDB",neo4j:"Neo4j",redis:"Redis",cassandra:"Cassandra",iris:"IRIS",influxdb:"InfluxDB"};
+   return `<div class="tiles">${Object.entries(d.dependencias).map(([k,x])=>`<div class="tile ${x.estado==="ok"?"ok":"mal"}"><div class="n">${N[k]||esc(k)}</div><div class="v">${x.estado==="ok"?"OK":esc(x.estado)}</div><div class="ms">${x.duracion_ms} ms</div></div>`).join("")}</div>
+   <p style="font-size:22px;margin:14px 0 0">Estado general: <b style="color:${d.estado==="ok"?"var(--gr)":"var(--red)"}">${d.estado==="ok"?"todo disponible":"degradado"}</b></p>`;
+ }},
+{id:"mongo",nav:"2 MongoDB",titulo:"Equipo por código FIFA",motor:"MongoDB · documental",
+ decir:"El equipo es <b>un documento</b>: una lectura por el índice único de código FIFA y la API lo devuelve completo.",
+ controles:`<label>Código FIFA<input id="mongo-cod" value="AAA" maxlength="3"></label>`,
+ extra:`<button class="sec" onclick="probarError('mongo','ZZZ')">Probar inexistente (ZZZ → 404)</button><button class="sec" onclick="probarError('mongo','aa')">Probar inválido (aa → 422)</button>`,
+ async correr(cod){
+   cod=cod||v("mongo-cod");
+   const res=await pedir("/api/v1/equipos/"+encodeURIComponent(cod)); pie(this.id,res);
+   const d=res.body.data; if(!d) return errorHtml(res)+(res.status===422?`<p class="nota">La API valida la entrada antes de consultar la base: no llega a MongoDB.</p>`:res.status===404?`<p class="nota">El código tiene formato válido pero no existe ningún documento.</p>`:"");
+   return `<table class="kv">${Object.entries(d).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${esc(x)}</td></tr>`).join("")}</table>`;
+ }},
+{id:"neo",nav:"3 Neo4j",titulo:"El partido P001 en el grafo",motor:"Neo4j · grafo",
+ decir:"Partido, equipos, sede, eventos y jugadores son <b>nodos conectados</b>. Recorrer esto en SQL serían varios JOINs.",
+ controles:`<label>Partido<input id="neo-p" value="P001"></label>`,
+ async correr(){
+   const pid=v("neo-p");
+   const [res,ev]=await Promise.all([pedir("/api/v1/grafo"),pedir(`/api/v1/partidos/${encodeURIComponent(pid)}/eventos`)]);
+   pie(this.id,res);
+   const g=res.body.data; if(!g) return errorHtml(res);
+   const byId=Object.fromEntries(g.nodos.map(n=>[n.id,n]));
+   const centro=g.nodos.find(n=>n.tipo==="Partido"&&n.propiedades.id_partido===pid);
+   if(!centro) return `<div class="error">No encontré el partido ${esc(pid)} en el grafo.</div>`;
+   const rels1=g.relaciones.filter(r=>r.origen===centro.id||r.destino===centro.id);
+   const vec=rels1.map(r=>({rel:r,n:byId[r.origen===centro.id?r.destino:r.origen]})).filter(x=>x.n);
+   const orden={Equipo:0,Sede:1,Evento:2};
+   vec.sort((a,b)=>(orden[a.n.tipo]??3)-(orden[b.n.tipo]??3));
+   const W=900,H=640,cx=W/2,cy=H/2,R1=160,R2=270;
+   const pos={[centro.id]:[cx,cy]};
+   vec.forEach((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/vec.length;pos[x.n.id]=[cx+R1*Math.cos(a)*1.35,cy+R1*Math.sin(a)];x.a=a;});
+   const seg=[];
+   vec.filter(x=>x.n.tipo==="Evento").forEach(x=>{
+     g.relaciones.filter(r=>r.origen===x.n.id&&r.destino!==centro.id).forEach(r=>{const j=byId[r.destino];if(j&&!pos[j.id]){pos[j.id]=[cx+R2*Math.cos(x.a)*1.45,cy+R2*Math.sin(x.a)];seg.push({rel:r,n:j});}});
+   });
+   const et=n=>{const p=n.propiedades;switch(n.tipo){case"Partido":return p.id_partido;case"Equipo":return p.nombre||p.codigo_fifa;case"Sede":return p.nombre;case"Evento":return `${p.tipo} ${p.minuto}'`;case"Jugador":return p.nombre;default:return n.tipo}};
+   const lineas=[...vec,...seg].map(x=>{const r=x.rel,[x1,y1]=pos[r.origen],[x2,y2]=pos[r.destino];const mx=(x1+x2)/2,my=(y1+y2)/2;
+     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9DB8A9" stroke-width="2" marker-end="url(#fl)"/><text x="${mx}" y="${my-4}" font-size="11" fill="#52645A" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(r.tipo)}</text>`}).join("");
+   const nodos=[{n:centro},...vec,...seg].map(({n})=>{const[x,y]=pos[n.id];const c=COL[n.tipo]||"#777";const r=n===centro?42:28;
+     return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5}" font-size="${n===centro?17:12}" fill="${n.tipo==="Sede"?"#0B3D2E":"#fff"}" text-anchor="middle" font-weight="700">${n===centro?esc(et(n)):esc(n.tipo)}</text>${n===centro?"":`<text x="${x}" y="${y+r+17}" font-size="15" fill="#14221B" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(et(n))}</text>`}</g>`}).join("");
+   const evs=(ev.body.data&&ev.body.data.items)||[];
+   return `<div class="fila"><div class="col" style="flex:2 1 560px"><div class="ley">${Object.entries(COL).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join("")}</div>
+     <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Vecindario del partido"><defs><marker id="fl" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#9DB8A9"/></marker></defs>${lineas}${nodos}</svg></div>
+     <div class="col"><p style="margin-top:0"><b>${g.total_nodos.toLocaleString("es")}</b> nodos y <b>${g.relaciones.length.toLocaleString("es")}</b> relaciones cargados. Acá se ve el partido, sus vecinos directos y quién protagonizó cada evento.</p>
+     <table class="lista"><tr><th>Evento</th><th>Min</th><th>Tipo</th><th>Jugador</th></tr>${evs.map(e=>`<tr><td>${esc(e.id_evento)}</td><td>${e.minuto}'</td><td>${esc(e.tipo)}</td><td>${esc((byId[Object.keys(byId).find(k=>byId[k].propiedades.mongo_id===e.jugador_id)]||{propiedades:{}}).propiedades.nombre||e.jugador_id||"")}</td></tr>`).join("")}</table>
+     <p class="nota">Eventos desde <code>/partidos/${esc(pid)}/eventos</code> (HTTP ${ev.status}).</p></div></div>`;
+ }},
+{id:"cass",nav:"4 Cassandra",titulo:"Comentarios de una partición",motor:"Cassandra · columnar",
+ decir:"No busco en toda la tabla: voy <b>directo a una partición</b>, partido + bloque de 10 minutos + shard. Cada comentario va al shard que da el <b>resto de dividir su número por 8</b>. Cambien el shard: son particiones distintas.",
+ extra:`<div style="flex-basis:100%;display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:6px;padding-top:14px;border-top:1px dashed var(--line)">
+   <label>Usuario<input id="pub-u" value="USR002" maxlength="40"></label>
+   <label style="flex:1 1 320px">Nuevo comentario<input id="pub-c" value="¡Qué golazo!" maxlength="500"></label>
+   <button class="ir" style="background:var(--dk)" onclick="publicar()">Publicar comentario</button></div>`,
+ controles:`<label>Partido<input id="cass-p" value="P001"></label><label>Bloque de 10 min (UTC)<input id="cass-b" value="2030-06-10T18:00:00Z" style="min-width:230px"></label><label>Shard (0 a 7)<input id="cass-s" type="number" min="0" max="7" value="0"></label><label>Límite<input id="cass-l" type="number" min="1" max="100" value="100"></label>`,
+ async correr(){
+   const q=new URLSearchParams({bucket_10m:v("cass-b"),shard:v("cass-s"),limite:v("cass-l")});
+   const res=await pedir(`/api/v1/partidos/${encodeURIComponent(v("cass-p"))}/comentarios?${q}`); pie(this.id,res);
+   const d=res.body.data; if(!d) return errorHtml(res);
+   const muestra=d.items.length&&d.items.every(c=>/^Comentario de laboratorio \d+ /.test(c.contenido));
+   const nums=muestra?d.items.map(c=>+c.contenido.match(/\d+/)[0]).sort((a,b)=>a-b):[];
+   const pub=publicado&&publicado.shard===d.shard&&d.items.some(c=>c.comentario_id===publicado.comentario_id)?publicado:null;
+   const avisoPub=pub?`<div class="decir" style="border-color:var(--gold);margin-top:0">Recién publicado por <b>${esc(pub.usuario_id)}</b>: cayó en el bloque <b>${esc(pub.bucket_10m.slice(11,16))} UTC</b> del ${esc(pub.bucket_10m.slice(0,10))} y en el <b>shard ${pub.shard}</b>, que es el resto de dividir su identificador por 8. Lo resaltado en amarillo es lo que se acaba de escribir en Cassandra. <a href="http://localhost:13013/d/fixture2030-hito13?from=now-15m&to=now&refresh=10s&viewPanel=panel-10" target="_blank" rel="noopener">Ver la latencia en Grafana ↗</a></div>`:"";
+   const reparto=nums.length?`<p class="nota" style="font-size:16px">Comentarios ${nums.join(", ")}: el resto de dividir cada uno por 8 es ${d.shard}.</p>`:"";
+   return `${avisoPub}<div class="fila"><div><div class="grande">${d.items.length}</div><div>comentarios en la partición</div>${reparto}</div>
+     <div class="col"><table class="kv"><tr><td>partido_id</td><td>${esc(d.partido_id)}</td></tr><tr><td>bucket_10m</td><td>${esc(d.bucket_10m)}</td></tr><tr><td>shard</td><td>${d.shard}</td></tr><tr><td>¿hay más?</td><td>${d.siguiente_cursor?"sí, hay cursor para la página siguiente":"no, es la partición completa"}</td></tr></table></div></div>
+     <table class="lista" style="margin-top:14px"><tr><th>creado_en</th><th>usuario</th><th>comentario</th></tr>${d.items.slice(0,8).map(c=>`<tr${pub&&c.comentario_id===pub.comentario_id?' style="background:#FFF3C4;font-weight:700"':""}><td>${esc(c.creado_en.replace("T"," ").slice(0,19))}</td><td>${esc(c.usuario_id)}</td><td>${esc(c.contenido)}</td></tr>`).join("")}</table>
+     ${d.items.length>8?`<p class="nota">Se muestran 8 de ${d.items.length}. El JSON tiene todos.</p>`:""}
+     ${d.items.length===0?`<p class="nota">Partición vacía: es un 200 correcto. Probá el shard 0 del bloque 2030-06-10T18:00Z.</p>`:""}`;
+ }},
+{id:"redis",nav:"5 Redis",titulo:"Sesión activa y su TTL",motor:"Redis · clave-valor",
+ decir:"La sesión vive en memoria con un <b>TTL de 30 minutos</b>. Miren el contador: baja solo y cuando llega a cero Redis la borra. Consultarla no la renueva.",
+ controles:`<label>ID de sesión<input id="redis-s" value="sess-demo-001" style="min-width:230px"></label>`,
+ extra:`<div style="flex-basis:100%;display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:6px;padding-top:14px;border-top:1px dashed var(--line)">
+   <label>Usuario<input id="ses-u" value="USR000002" maxlength="40"></label>
+   <label>Origen<select id="ses-o"><option>web</option><option>app</option></select></label>
+   <button class="ir" style="background:var(--dk)" onclick="crearSesion()">Crear sesión nueva</button></div>`,
+ async correr(){
+   clearInterval(this.timer);
+   const res=await pedir("/api/v1/sesiones/"+encodeURIComponent(v("redis-s"))); pie(this.id,res);
+   const d=res.body.data;
+   if(!d) return errorHtml(res)+(res.status===404?`<p class="nota">404: la sesión venció o no existe. Para renovarla antes de exponer: <code>docker compose run --rm api python -m scripts.sembrar_lab</code> en el repo del Hito 10.</p>`:"");
+   const fin=Date.now()+d.ttl_segundos*1000;
+   const pintar=()=>{const s=Math.max(0,Math.round((fin-Date.now())/1000));const el=$("#redis-ttl");if(!el)return clearInterval(this.timer);el.textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;$("#redis-bar").style.width=(s/1800*100)+"%";};
+   setTimeout(pintar,0); this.timer=setInterval(pintar,1000);
+   const nueva=d.session_id===sesionCreada?`<div class="decir" style="border-color:var(--gold);margin-top:0">Sesión recién creada en Redis: arranca con un TTL de <b>30 minutos</b> y empieza a bajar sola. La sesión de muestra sigue aparte, con su propio contador.</div>`:"";
+   return `${nueva}<div class="fila"><div><div class="nota">Tiempo que le queda (TTL)</div><div class="grande" id="redis-ttl">--:--</div>
+     <div style="width:320px;height:12px;background:var(--pale);border-radius:6px;overflow:hidden"><div id="redis-bar" style="height:100%;background:var(--gr);width:0"></div></div>
+     <p class="nota">Redis devolvió ${d.ttl_segundos} s. La cuenta sigue en la página; «Consultar» vuelve a preguntarle a Redis.</p></div>
+     <div class="col"><table class="kv"><tr><td>session_id</td><td>${esc(d.session_id)}</td></tr><tr><td>estado</td><td>${esc(d.estado)}</td></tr><tr><td>ultima_actividad</td><td>${esc(d.ultima_actividad)}</td></tr><tr><td>ttl_segundos</td><td>${d.ttl_segundos}</td></tr></table>
+     <p class="nota">La API no devuelve usuario ni tokens: solo estado y TTL.</p></div></div>`;
+ }},
+{id:"influx",nav:"6 InfluxDB",titulo:"Estadísticas por ventana de tiempo",motor:"InfluxDB · series temporales",
+ decir:"Las mediciones llegan cada 5 segundos. InfluxDB las <b>agrega por ventana</b>: acá, promedio de posesión cada 5 minutos para cada equipo.",
+ controles:`<label>Partido<input id="inf-p" value="P001"></label><label>Desde (UTC)<input id="inf-d" value="2030-06-08T19:00:00Z" style="min-width:220px"></label><label>Hasta (UTC)<input id="inf-h" value="2030-06-08T20:30:00Z" style="min-width:220px"></label><label>Resolución<select id="inf-r"><option>1m</option><option selected>5m</option><option>15m</option><option>1h</option></select></label><label>Métrica<select id="inf-m"><option value="posesion_pct">Posesión (%) · promedio</option><option value="pases_completados_total">Pases completados · último</option><option value="tiros_intervalo">Tiros · suma</option><option value="recuperaciones_intervalo">Recuperaciones · suma</option></select></label>`,
+ async correr(){
+   const q=new URLSearchParams({desde:v("inf-d"),hasta:v("inf-h"),resolucion:v("inf-r")});
+   const res=await pedir(`/api/v1/partidos/${encodeURIComponent(v("inf-p"))}/estadisticas?${q}`); pie(this.id,res);
+   const d=res.body.data; if(!d) return errorHtml(res);
+   const m=v("inf-m"); const nombre=$("#inf-m").selectedOptions[0].text;
+   const eq={}; d.items.forEach(p=>{if(p[m]!=null)(eq[p.equipo_codigo]=eq[p.equipo_codigo]||[]).push([Date.parse(p.tiempo),p[m]])});
+   const series=Object.entries(eq); if(!series.length) return `<div class="vacio">Sin datos para esa ventana (${d.items.length} filas).</div>`;
+   const pts=series.flatMap(s=>s[1]); const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0]));
+   let y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])); if(y0===y1){y0-=1;y1+=1} const pad=(y1-y0)*.1;y0-=pad;y1+=pad;
+   const W=900,H=340,L=60,B=40,T=16,Rr=20;
+   const X=t=>L+(x1===x0?0:(t-x0)/(x1-x0))*(W-L-Rr), Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
+   const cols=["#1B7F54","#B83A4B","#F2B705","#0B3D2E"];
+   const ticksY=[0,1,2,3,4].map(i=>y0+(y1-y0)*i/4);
+   const hhmm=t=>new Date(t).toISOString().slice(11,16);
+   const ticksX=[0,1,2,3,4].map(i=>x0+(x1-x0)*i/4);
+   return `<div class="ley">${series.map(([k],i)=>`<span style="--c:${cols[i%4]}">${esc(k)}</span>`).join("")}<span style="--c:transparent">${esc(nombre)} · ventanas de ${esc(d.resolucion)} · ${d.items.length} filas${d.truncado?" · TRUNCADO":""}</span></div>
+   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(nombre)}">
+   ${ticksY.map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#E3ECE6"/><text x="${L-8}" y="${Y(t)+4}" font-size="12" text-anchor="end" fill="#52645A">${t.toFixed(Math.abs(y1-y0)<10?1:0)}</text>`).join("")}
+   ${ticksX.map(t=>`<text x="${X(t)}" y="${H-14}" font-size="12" text-anchor="middle" fill="#52645A">${hhmm(t)} UTC</text>`).join("")}
+   ${series.map(([k,s],i)=>`<polyline fill="none" stroke="${cols[i%4]}" stroke-width="3" points="${s.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>${s.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${cols[i%4]}"><title>${k} ${hhmm(p[0])}: ${+p[1].toFixed(2)}</title></circle>`).join("")}`).join("")}
+   </svg><p class="nota">Cada punto es el final de una ventana. Cambiá la métrica o la resolución y volvé a consultar.</p>`;
+ }},
+{id:"iris",nav:"7 IRIS",titulo:"El partido como objeto",motor:"InterSystems IRIS · objetos",
+ decir:"En IRIS el partido es <b>un objeto con sus eventos hijos</b>. La misma clase se consulta por SQL, y las reglas (no agregar eventos a un partido finalizado) viven en la clase.",
+ controles:`<label>Partido<input id="iris-p" value="P001"></label>`,
+ async correr(){
+   const res=await pedir("/api/v1/objetos/partidos/"+encodeURIComponent(v("iris-p"))); pie(this.id,res);
+   const d=res.body.data; if(!d) return errorHtml(res);
+   const {eventos,eventos_truncados,...obj}=d;
+   return `<div class="fila"><div class="col"><h3 style="margin:0 0 8px;color:var(--dk)">Fixture2030.Partido</h3><table class="kv">${Object.entries(obj).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${esc(x)}</td></tr>`).join("")}</table></div>
+   <div class="col"><h3 style="margin:0 0 8px;color:var(--dk)">Fixture2030.Evento (${eventos.length}${eventos_truncados?"+":""} hijos)</h3><table class="lista"><tr><th>ID</th><th>Min</th><th>Tipo</th><th>Descripción</th></tr>${eventos.map(e=>`<tr><td>${esc(e.id)}</td><td>${e.minuto}'</td><td>${esc(e.tipo)}</td><td>${esc(e.descripcion)}</td></tr>`).join("")}</table>
+   <p class="nota">El ID «padre||hijo» muestra la relación padre-hijo: cada evento pertenece a su partido.</p></div></div>`;
+ }},
+{id:"falla",nav:"8 Falla y monitoreo",titulo:"Falla controlada: se cae la API, InfluxDB sigue",motor:"Prometheus · Grafana",
+ decir:"Apagamos <b>solo la API</b> (puerto 8013). Prometheus la ve caída, a los 30 s dispara la alerta y, cuando vuelve, se recupera. InfluxDB sigue arriba todo el tiempo.",
+ controles:`<button class="ir peligro" id="btn-falla" onclick="lanzarFalla()">Lanzar prueba de falla (55 s)</button><a class="sec" style="text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:8px" href="http://localhost:13013/d/fixture2030-hito13?from=now-10m&to=now&refresh=5s" target="_blank" rel="noopener">Abrir Grafana ↗</a>`,
+ sinBoton:true,
+ async correr(){ return panelFalla(); }}
+];
+
+/* ---------- Falla (paso 8) ---------- */
+const historia={api:[],influxdb:[]};
+async function panelFalla(){
+  const [pr,al,st]=await Promise.all([pedir("/prom/api/v1/query?query="+encodeURIComponent('probe_success{job="probes"}')),pedir("/prom/api/v1/alerts"),pedir("/falla/estado")]);
+  $("#pt-prom").className="punto "+(pr.status===200?"ok":"mal");
+  const comp={};
+  ((pr.body.data&&pr.body.data.result)||[]).forEach(r=>{comp[r.metric.component]=+r.value[1]});
+  ["api","influxdb"].forEach(k=>{if(k in comp){historia[k].push(comp[k]);historia[k]=historia[k].slice(-60)}});
+  const alertas=((al.body.data&&al.body.data.alerts)||[]);
+  const f=st.body||{};
+  const seg=f.inicio?Math.round(((f.fin||f.ahora)-f.inicio)):null;
+  const btn=$("#btn-falla"); if(btn&&Date.now()>confirmarHasta&&btn.textContent!=="Lanzando…"||btn&&f.corriendo){btn.disabled=!!f.corriendo;btn.textContent=f.corriendo?`Prueba corriendo… ${seg}s`:"Lanzar prueba de falla (55 s)";}
+  const tile=(k,n)=>{const val=comp[k];const ok=val===1;return `<div class="tile ${val===undefined?"":ok?"ok":"mal"}"><div class="n">${n}</div><div class="v">${val===undefined?"sin dato":ok?"ARRIBA":"CAÍDA"}</div><div class="ms">probe_success = ${val??"–"}</div><div class="linea-tiempo">${historia[k].map(s=>`<div class="s${s}"></div>`).join("")}</div></div>`};
+  return `${pr.status!==200?`<div class="error">No llego a Prometheus del Hito 13 (127.0.0.1:19013). Levantá el monitoreo con .\\scripts\\hito13\\iniciar_monitoreo.ps1.</div>`:""}
+   <div class="tiles">${tile("api","API (8013)")}${tile("influxdb","InfluxDB")}</div>
+   <p class="nota">Se actualiza cada 2 segundos. Cada barrita es una lectura: verde arriba, rojo caída.</p>
+   <h3 style="color:var(--dk);margin:18px 0 6px">Alertas en Prometheus</h3>
+   ${alertas.length?`<table class="lista"><tr><th>Alerta</th><th>Componente</th><th>Estado</th><th>Desde</th></tr>${alertas.map(a=>`<tr><td>${esc(a.labels.alertname)}</td><td>${esc(a.labels.component||a.labels.job||"")}</td><td><b style="color:${a.state==="firing"?"var(--red)":"#B07F00"}">${a.state==="firing"?"FIRING (disparada)":"PENDING (esperando 30 s)"}</b></td><td>${esc((a.activeAt||"").slice(11,19))} UTC</td></tr>`).join("")}</table>`:`<p class="vacio">Ninguna alerta activa.</p>`}
+   <h3 style="color:var(--dk);margin:18px 0 6px">Script de la prueba ${f.corriendo?"(corriendo)":f.codigo===0?"(terminó bien)":f.codigo!=null?`(terminó con código ${f.codigo})`:""}</h3>
+   <div class="log">${esc((f.lineas||[]).slice(-40).join("\n"))||"Todavía no se lanzó desde esta página. También podés correrlo a mano: .\\scripts\\hito13\\prueba_falla_controlada.ps1 -Segundos 55"}</div>`;
+}
+let confirmarHasta=0;
+async function lanzarFalla(){
+  const btn=$("#btn-falla");
+  // Confirmación en la página (los diálogos confirm() pueden estar bloqueados en algunos navegadores).
+  if(Date.now()>confirmarHasta){
+    confirmarHasta=Date.now()+6000;
+    btn.textContent="Confirmar: apagar la API 55 s"; btn.style.background="#7A1F2D";
+    setTimeout(()=>{ if(Date.now()>=confirmarHasta){ btn.textContent="Lanzar prueba de falla (55 s)"; btn.style.background=""; } },6100);
+    return;
+  }
+  confirmarHasta=0; btn.style.background=""; btn.disabled=true; btn.textContent="Lanzando…";
+  const r=await fetch("/falla/iniciar",{method:"POST"}); const j=await r.json().catch(()=>({}));
+  if(!r.ok){ btn.disabled=false; btn.textContent="Lanzar prueba de falla (55 s)"; $("#res-falla").insertAdjacentHTML("afterbegin",`<div class="error">${esc((j.error&&j.error.message)||"No se pudo lanzar.")}</div>`); return; }
+  refrescarFalla();
+}
+
+/* ---------- armado ---------- */
+let actual=0, timerFalla=null;
+$("#nav").innerHTML=PASOS.map((p,i)=>`<button data-i="${i}">${p.nav}</button>`).join("");
+$("#main").innerHTML=PASOS.map(p=>`<section class="paso" id="paso-${p.id}">
+  <div class="cabeza"><h2>${p.titulo}</h2><span class="motor">${p.motor}</span></div>
+  <div class="decir">${p.decir}</div>
+  <div class="controles">${p.controles}${p.sinBoton?"":`<button class="ir" onclick="correr('${p.id}')">Consultar</button>`}${p.extra||""}</div>
+  <div class="resultado" id="res-${p.id}"><span class="vacio">${p.sinBoton?"Cargando estado…":"Pulsá Consultar (o Enter)."}</span></div>
+  <div class="pie" id="pie-${p.id}"></div><pre class="json" id="json-${p.id}"></pre>
+</section>`).join("")+`<p class="atajos">Atajos: ← → cambian de paso · Enter consulta · Las consultas son de solo lectura.</p>`;
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b)ir(+b.dataset.i)};
+async function correr(id,arg){
+  const p=PASOS.find(x=>x.id===id); const caja=$("#res-"+id);
+  caja.innerHTML=`<span class="vacio">Consultando…</span>`;
+  try{caja.innerHTML=await p.correr(arg);}catch(e){caja.innerHTML=`<div class="error">${esc(e.message)}</div>`}
+  document.querySelector(`#nav button[data-i="${PASOS.indexOf(p)}"]`).classList.add("hecho");
+}
+function probarError(id,valor){correr(id,valor)}
+let sesionCreada=null;
+async function crearSesion(){
+  const caja=$("#res-redis"); caja.innerHTML=`<span class="vacio">Creando sesión…</span>`;
+  let r,body;
+  try{ r=await fetch("/api/v1/sesiones",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usuario_id:v("ses-u"),origen:v("ses-o")})}); body=await r.json(); }
+  catch(e){ caja.innerHTML=`<div class="error">No responde el servidor de la demo.</div>`; return; }
+  if(r.status!==201){ pie("redis",{status:r.status,ms:+(r.headers.get("X-Demo-Ms")||0),ruta:"POST /api/v1/sesiones",body}); caja.innerHTML=errorHtml({body}); return; }
+  sesionCreada=body.data.session_id;
+  $("#redis-s").value=sesionCreada;
+  await correr("redis");
+}
+let publicado=null;
+async function publicar(){
+  const caja=$("#res-cass"); caja.innerHTML=`<span class="vacio">Publicando…</span>`;
+  const ruta=`/api/v1/partidos/${encodeURIComponent(v("cass-p"))}/comentarios`;
+  let r,body;
+  try{ r=await fetch(ruta,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usuario_id:v("pub-u"),contenido:v("pub-c")})}); body=await r.json(); }
+  catch(e){ caja.innerHTML=`<div class="error">No responde el servidor de la demo.</div>`; return; }
+  if(r.status!==201){ pie("cass",{status:r.status,ms:+(r.headers.get("X-Demo-Ms")||0),ruta:"POST "+ruta,body}); caja.innerHTML=errorHtml({body}); return; }
+  publicado=body.data;
+  $("#cass-b").value=publicado.bucket_10m.replace(".000Z","Z");
+  $("#cass-s").value=publicado.shard;
+  await correr("cass");
+}
+async function refrescarFalla(){ $("#res-falla").innerHTML=await panelFalla(); }
+function ir(i){
+  actual=Math.max(0,Math.min(PASOS.length-1,i));
+  document.querySelectorAll(".paso").forEach((s,k)=>s.classList.toggle("activo",k===actual));
+  document.querySelectorAll("#nav button").forEach((b,k)=>b.classList.toggle("activo",k===actual));
+  clearInterval(timerFalla);
+  if(PASOS[actual].id==="falla"){refrescarFalla();timerFalla=setInterval(refrescarFalla,2000);}
+}
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input,select")){ if(e.key==="Enter"){ if(e.target.id.startsWith("pub-")) publicar(); else if(e.target.id.startsWith("ses-")) crearSesion(); else if(!PASOS[actual].sinBoton) correr(PASOS[actual].id); } return; }
+  if(e.key==="ArrowRight")ir(actual+1); else if(e.key==="ArrowLeft")ir(actual-1);
+  else if(e.key==="Enter"&&!PASOS[actual].sinBoton)correr(PASOS[actual].id);
+});
+async function latido(){
+  const r=await pedir("/health/live"); $("#pt-api").className="punto "+(r.status===200?"ok":"mal");
+  const p=await pedir("/prom/-/ready"); $("#pt-prom").className="punto "+(p.status===200?"ok":"mal");
+}
+latido(); setInterval(latido,5000);
+ir(0);
+</script>
+</body>
+</html>
